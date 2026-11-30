@@ -1,9 +1,11 @@
 {
   "slug": "hanno",
   "name": "Hanno",
-  "website": "",
+  "website": "https://hanno.nl",
   "platforms": {
-    "google_ads": {},
+    "google_ads": {
+      "customer_id": "8530118929"
+    },
     "meta_ads": {},
     "ga4": {},
     "tiktok_ads": {},
