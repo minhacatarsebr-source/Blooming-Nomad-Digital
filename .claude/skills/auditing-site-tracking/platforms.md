@@ -15,6 +15,15 @@ Só entram aqui fatos verificados em um site real; acrescente ao fim de cada tra
 - Agendamento Acuity/Squarespace Scheduling roda em iframe de `app.acuityscheduling.com`: invisível de fora e fora do alcance do banner. Opções: integrações do Acuity (atribuição fraca) ou redirecionar para página de obrigado no site (não verificado por plano).
 - Exemplo completo (config, snippets, README): `clients/chiara-barraco-photography/`.
 
+## Site próprio com GTM (verificado em 2026-11, hanno.nl)
+
+- O conteúdo de um contêiner é legível sem login: `curl https://www.googletagmanager.com/gtm.js?id=GTM-XXXX` e buscar `AW-`, `G-`, `vtp_eventName`, `vtp_conversionLabel`, `fbq(`. Dá a lista de eventos GA4, rótulos de conversão do Google Ads e pixels.
+- Dois contêineres na mesma página podem medir a mesma ação com nomes diferentes (ex.: `whatsapp_click` e `click_whatsapp`): comparar os eventos dos dois.
+- Cada conversão do Google Ads gera duas requisições (`pagead/conversion` e `pagead/1p-conversion`): contar rótulos únicos, não requisições.
+- Clicar em CTAs dispara as tags de conversão do Google Ads de produção. Sem clique em anúncio antes, elas não viram conversão no relatório, mas informe mesmo assim.
+- Banner "ao continuar você aceita", sem botão de recusar, não é consentimento válido na UE: tratar como ausência de consentimento.
+- A correção passa pelo GTM (Consent Mode v2 + CMP + verificação de consentimento nas tags), não por snippet no site; exige acesso ao contêiner.
+
 ## Outras plataformas
 
-Sem notas verificadas ainda (WordPress, Shopify, Wix, Webflow, sistemas próprios). Descubra pelo `diagnose.js` e registre aqui.
+Sem notas verificadas ainda (WordPress, Shopify, Wix, Webflow). Descubra pelo `diagnose.js` e registre aqui.

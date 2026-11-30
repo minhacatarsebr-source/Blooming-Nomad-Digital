@@ -1,0 +1,9 @@
+{
+  "base": "https://www.hanno.nl",
+  "page": "/service/contact/",
+  "accept": "ok, ik begrijp het!?",
+  "clicks": [
+    { "name": "WhatsApp", "selector": "a[href*='wa.me']", "ga": "click_whatsapp", "ads": 1 },
+    { "name": "Telefone", "selector": "a[href^='tel:']", "ga": "click_phone", "ads": 1 }
+  ]
+}
