@@ -147,3 +147,12 @@ def test_run_turns_api_errors_into_alerts():
 def test_month_spend_only_counts_current_month():
     series = [{"date": "2026-11-30", "spend": 50.0}, {"date": "2026-12-01", "spend": 10.0}, {"date": "2026-12-02", "spend": 5.0}]
     assert run.month_spend(series, date(2026, 12, 2)) == 15.0
+
+
+def test_budget_includes_today_but_daily_rules_ignore_the_open_day():
+    client = {"slug": "x", "name": "X", "platforms": {"meta_ads": {"ad_account_id": "act_1", "monthly_budget": 100.0}}}
+    # hoje (dia 4) ainda aberto: gasto parcial baixo não pode virar "queda" nem "gasto zerado"
+    series = [day(1, 20), day(2, 20), day(3, 20), day(4, 25, 10, 0)]
+    modules = {"meta_ads": fake_module(series, {"currency": "EUR"})}
+    text, total = run.render(run.collect([client], date(2026, 12, 4), with_tracking=False, modules=modules), date(2026, 12, 4))
+    assert total == 1 and "orcamento_mensal" in text and "85%" in text

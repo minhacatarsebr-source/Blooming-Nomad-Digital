@@ -82,7 +82,7 @@ Os testes cobrem o cadastro, a validação de IDs, a montagem das consultas e a 
 
 ## Alertas diários
 
-O workflow `.github/workflows/alerts.yml` roda todo dia às 06:17 UTC (e manualmente em Actions > Alertas diários > Run workflow). Quando há alerta, abre uma issue "Alertas AAAA-MM-DD" com a lista; o resumo de toda rodada fica na página da execução.
+O workflow `.github/workflows/alerts.yml` roda três vezes ao dia, às 08:07, 13:07 e 18:07 no horário dos Países Baixos (07:07, 12:07 e 17:07 UTC; no horário de verão, uma hora mais tarde), e manualmente em Actions > Alertas diários > Run workflow. Campanhas são checadas nas três rodadas; o tracking só na da manhã. Quando há alerta, abre uma issue "Alertas AAAA-MM-DD"; as rodadas seguintes do mesmo dia só comentam nela se algo mudou. O resumo de toda rodada fica na página da execução.
 
 ```bash
 python -m alerts.run                  # todos os clientes

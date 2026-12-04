@@ -2,7 +2,11 @@ name: Alertas diários
 
 on:
   schedule:
-    - cron: "17 6 * * *"   # todo dia às 06:17 UTC (07:17 em Amsterdã no inverno)
+    # Horário dos Países Baixos: 08:07, 13:07 e 18:07 no inverno (UTC+1); uma hora mais tarde no verão.
+    # O cron do GitHub é sempre em UTC e não acompanha o horário de verão.
+    - cron: "7 7 * * *"    # manhã: campanhas + tracking
+    - cron: "7 12 * * *"   # meio do dia: campanhas
+    - cron: "7 17 * * *"   # fim do dia: campanhas
   workflow_dispatch:
     inputs:
       client:
@@ -53,15 +57,26 @@ jobs:
         id: alertas
         env:
           CLIENT: ${{ inputs.client }}
+          SCHEDULE: ${{ github.event.schedule }}
         run: |
-          if [ -n "$CLIENT" ]; then python -m alerts.run --client "$CLIENT"; else python -m alerts.run; fi
+          ARGS=""
+          if [ -n "$CLIENT" ]; then ARGS="--client $CLIENT"; fi
+          # tracking só na rodada da manhã e nas manuais, para não gerar pageviews de teste 3 vezes ao dia
+          if [ -n "$SCHEDULE" ] && [ "$SCHEDULE" != "7 7 * * *" ]; then ARGS="$ARGS --no-tracking"; fi
+          python -m alerts.run $ARGS
           cat alerts.md >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Abrir issue quando houver alerta
+      - name: Abrir ou atualizar a issue do dia
         if: steps.alertas.outputs.total != '0'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh issue create --repo "$GITHUB_REPOSITORY" \
-            --title "Alertas $(date -u +%F): ${{ steps.alertas.outputs.total }} alerta(s)" \
-            --body-file alerts.md
+          TITLE="Alertas $(date -u +%F)"
+          NUMBER=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "\"$TITLE\" in:title" --json number --jq '.[0].number // empty')
+          if [ -z "$NUMBER" ]; then
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "$TITLE" --body-file alerts.md
+          elif gh issue view "$NUMBER" --repo "$GITHUB_REPOSITORY" --json body,comments --jq '[.body, .comments[].body] | last' | diff -q - alerts.md > /dev/null; then
+            echo "Mesmos alertas da rodada anterior; nada novo a avisar."
+          else
+            gh issue comment "$NUMBER" --repo "$GITHUB_REPOSITORY" --body-file alerts.md
+          fi

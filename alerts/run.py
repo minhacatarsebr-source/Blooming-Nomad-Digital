@@ -33,10 +33,9 @@ def campaign_alerts(client, platform, module, today):
     """Devolve (alertas, nota). A nota explica quando a plataforma foi pulada."""
     account = client["platforms"].get(platform, {})
     cfg = client.get("alerts", {})
-    end = today - timedelta(days=1)
-    start = min(end - timedelta(days=20), end.replace(day=1))
+    start = min(today - timedelta(days=21), today.replace(day=1))
     try:
-        daily = module.daily(account, start.isoformat(), end.isoformat())
+        series = module.daily(account, start.isoformat(), today.isoformat())
         status = module.status(account)
     except PlatformError as e:
         if "Faltam no .env" in str(e):
@@ -44,9 +43,11 @@ def campaign_alerts(client, platform, module, today):
         return [rules.alert("erro_de_api", str(e))], None
     except Exception as e:  # permissão, token expirado, API fora: vira alerta, não derruba a rodada
         return [rules.alert("erro_de_api", f"{type(e).__name__}: {str(e)[:200]}")], None
+    # regras diárias só olham dias fechados; orçamento e saldo incluem o gasto parcial de hoje
+    daily = [d for d in series if d["date"] < today.isoformat()]
     currency = status.get("currency")
     found = rules.evaluate_daily(daily, cfg, currency)
-    found += rules.evaluate_budget(month_spend(daily, end), account.get("monthly_budget"), cfg, currency)
+    found += rules.evaluate_budget(month_spend(series, today), account.get("monthly_budget"), cfg, currency)
     found += rules.evaluate_status(status, cfg, currency)
     return found, None
 
