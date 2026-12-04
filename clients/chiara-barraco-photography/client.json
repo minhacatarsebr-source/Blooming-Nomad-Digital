@@ -1,0 +1,19 @@
+{
+  "slug": "chiara-barraco-photography",
+  "name": "Chiara Barraco Photography",
+  "website": "https://www.chiarabarracophotography.com",
+  "platforms": {
+    "google_ads": {
+      "customer_id": "8468264191"
+    },
+    "meta_ads": {
+      "ad_account_id": "act_729101496678523",
+      "monthly_budget": 300.0
+    },
+    "ga4": {
+      "measurement_id": "G-V23L186V6Q"
+    },
+    "tiktok_ads": {},
+    "linkedin_ads": {}
+  }
+}

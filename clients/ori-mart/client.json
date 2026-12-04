@@ -1,0 +1,15 @@
+{
+  "slug": "ori-mart",
+  "name": "Ori Mart",
+  "website": "https://www.instagram.com/orimart.nl/",
+  "platforms": {
+    "google_ads": {},
+    "meta_ads": {
+      "ad_account_id": "act_932742232536406",
+      "monthly_budget": 300.0
+    },
+    "ga4": {},
+    "tiktok_ads": {},
+    "linkedin_ads": {}
+  }
+}

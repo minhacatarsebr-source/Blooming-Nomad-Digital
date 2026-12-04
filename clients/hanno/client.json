@@ -1,0 +1,18 @@
+{
+  "slug": "hanno",
+  "name": "Hanno",
+  "website": "https://hanno.nl",
+  "platforms": {
+    "google_ads": {
+      "customer_id": "8530118929",
+      "monthly_budget": 500.0
+    },
+    "meta_ads": {
+      "ad_account_id": "act_146675592659832",
+      "monthly_budget": 500.0
+    },
+    "ga4": {},
+    "tiktok_ads": {},
+    "linkedin_ads": {}
+  }
+}

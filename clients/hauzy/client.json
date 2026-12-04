@@ -1,0 +1,15 @@
+{
+  "slug": "hauzy",
+  "name": "Hauzy",
+  "website": "https://www.hauzy.nl/",
+  "platforms": {
+    "google_ads": {},
+    "meta_ads": {
+      "ad_account_id": "act_1777329890198259",
+      "monthly_budget": 500.0
+    },
+    "ga4": {},
+    "tiktok_ads": {},
+    "linkedin_ads": {}
+  }
+}
