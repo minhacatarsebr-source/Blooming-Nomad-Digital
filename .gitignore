@@ -23,3 +23,8 @@ Thumbs.db
 
 # Logs
 *.log
+
+# Node / testes / saída dos alertas
+node_modules/
+.pytest_cache/
+alerts.md

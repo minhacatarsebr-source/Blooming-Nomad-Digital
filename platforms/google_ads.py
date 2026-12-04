@@ -69,3 +69,40 @@ def accessible_customers(client=None):
     """IDs de todas as contas que as credenciais da agência enxergam (para conferir o acesso)."""
     service = (client or get_client()).get_service("CustomerService")
     return [name.split("/")[-1] for name in service.list_accessible_customers().resource_names]
+
+
+def daily_query(start, end):
+    return ("SELECT segments.date, metrics.cost_micros, metrics.impressions, metrics.conversions "
+            f"FROM customer WHERE segments.date BETWEEN '{start}' AND '{end}'")
+
+
+STATUS_QUERY = "SELECT customer.currency_code, customer.status FROM customer"
+DISAPPROVED_QUERY = ("SELECT ad_group_ad.ad.id FROM ad_group_ad "
+                     "WHERE ad_group_ad.policy_summary.approval_status = 'DISAPPROVED' "
+                     "AND ad_group_ad.status = 'ENABLED' AND campaign.status = 'ENABLED'")
+
+
+def parse_daily(rows):
+    """No Google Ads, 'leads' são as conversões da conta."""
+    return sorted(({"date": r.segments.date, "spend": r.metrics.cost_micros / 1_000_000,
+                    "impressions": r.metrics.impressions, "leads": r.metrics.conversions} for r in rows),
+                  key=lambda d: d["date"])
+
+
+def daily(account, start, end, client=None):
+    from .meta import fill_days
+    customer_id = account.get("customer_id")
+    if not customer_id:
+        raise PlatformError("google_ads.customer_id não configurado para este cliente")
+    return fill_days(parse_daily(_rows(customer_id, daily_query(start, end), client)), start, end)
+
+
+def status(account, client=None):
+    """Sem saldo: o orçamento de conta do Google Ads ainda não é consultado."""
+    client = client or get_client()
+    customer_id = account["customer_id"]
+    info = next(iter(_rows(customer_id, STATUS_QUERY, client)), None)
+    state = info.customer.status.name if info else "UNKNOWN"
+    return {"currency": info.customer.currency_code if info else None, "balance": None,
+            "problem": None if state == "ENABLED" else f"status {state}",
+            "disapproved": sum(1 for _ in _rows(customer_id, DISAPPROVED_QUERY, client))}

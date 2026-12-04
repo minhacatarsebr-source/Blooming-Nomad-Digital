@@ -1,0 +1,8 @@
+{
+  "name": "blooming-nomad-digital",
+  "private": true,
+  "description": "Dependência do navegador usado pela auditoria de tracking",
+  "dependencies": {
+    "playwright": "^1.48.0"
+  }
+}

@@ -52,6 +52,7 @@ Teste do banner real (página inicial):
 
 Pendências e ressalvas:
 
+- **Pageview duplicado (visto em 2026-12-04):** com cookies aceitos, cada carregamento envia dois `page_view` ao GA4. A causa é a integração nativa do Squarespace: o HTML faz `gtag('config', ...)` e, em seguida, o script do Squarespace faz `config` com `send_page_view:false` mais um `event page_view`. Acontece com e sem o snippet do header (testado removendo-o no navegador de teste). Antes de o banner ser ativado havia um só. Pageviews e sessões do GA4 ficam inflados; leads e cliques não são afetados. Corrigir exige trocar a integração nativa por GA4 carregado via Code Injection.
 - Política de privacidade ainda não existe (passo 4).
 - Acuity ainda sem GA4/Pixel (passo 5).
 - O Squarespace carrega `gtag.js` e `fbevents.js` antes do consentimento. Com o Consent Mode o GA4 envia só pings sem cookies (modo "avançado") e o Pixel não envia evento, mas o navegador ainda contata Google e Meta. Se o cliente quiser bloqueio total antes do aceite (modo "básico"), é preciso trocar as integrações nativas por tags carregadas só após o consentimento.

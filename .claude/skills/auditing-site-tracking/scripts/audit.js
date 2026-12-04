@@ -1,4 +1,5 @@
-// Nivel 3 - Auditoria. Uso: node audit.js <audit.config.json> [--simulate-fix] [--debug]
+// Nivel 3 - Auditoria. Uso: node audit.js <audit.config.json> [--simulate-fix] [--debug] [--passive]
+// --passive: para monitoramento agendado; pula os testes de formulario e de clique (D e E).
 // Sai com codigo 1 se algum teste falhar. Nunca envia formulario valido: o sucesso e simulado.
 // config: { "base": "https://site", "page": "/contact",
 //   "accept": "accept all|aceitar", "decline": "decline all|recusar",        (regex do texto dos botoes do banner)
@@ -6,12 +7,14 @@
 //   "form": { "submit": "form button[type=submit]", "successClass": "form-submission-text",
 //             "ga": "generate_lead", "meta": "Lead" },                       (opcional)
 //   "clicks": [{ "name": "WhatsApp", "selector": "a[href*='wa.me']", "ga": "contact", "meta": "Contact", "ads": 1 }],   ("ads": n conversoes Google Ads esperadas; opcional)
+//   "knownFailures": ["A5"],                                               (falhas ja conhecidas: o alerta diario so avisa das novas)
 //   "simulate": { "removeRegex": "<script>...antigo...</script>", "header": "fix/header-injection.html", "footer": "fix/footer-injection.html" } }
 const { chromium } = require('playwright');
 const fs = require('fs'); const path = require('path'); const { execFileSync } = require('child_process');
 const cfgPath = process.argv[2]; if (!cfgPath) { console.error('uso: node audit.js <audit.config.json> [--simulate-fix]'); process.exit(2); }
 const cfg = JSON.parse(fs.readFileSync(cfgPath, 'utf8')); const dir = path.dirname(path.resolve(cfgPath));
 const SIM = process.argv.includes('--simulate-fix'); const DEBUG = process.argv.includes('--debug');
+const PASSIVE = process.argv.includes('--passive');   // monitoramento diario: so carrega paginas e clica no banner; nao gera lead nem clique de conversao
 const URL0 = cfg.base.replace(/\/$/, '') + (cfg.page || '/'); const ORIGIN = new URL(URL0).origin;
 const COOKIE = /^(_ga|_gid|_gcl|_fbp|_fbc|fr$|_ttp|_uet|_clck|_clsk|_hj|li_|_pin|IDE$|hubspotutk)/;
 const isGA = u => /\/g\/collect/.test(u); const isMeta = u => /facebook\.com\/tr|on\.aws\/events/.test(u);
@@ -75,7 +78,7 @@ const load = async s => { await s.page.goto(URL0, { waitUntil: 'load', timeout: 
   const usesMeta = await s.page.evaluate(() => typeof window.fbq === 'function');
   check('C4 Meta PageView depois do aceite (chamada fbq)', usesMeta ? (await s.fbq()).includes('track:PageView') : null, usesMeta ? '' : 'site sem Meta Pixel');
 
-  if (cfg.form) {
+  if (cfg.form && !PASSIVE) {
     s.hits.length = 0; const before = (await s.fbq()).length;
     const btn = s.page.locator(cfg.form.submit).first(); await btn.scrollIntoViewIfNeeded(); await btn.click(); await s.page.waitForTimeout(5000);
     check(`D1 formulario vazio/invalido NAO gera ${cfg.form.ga}`, gaCount(s.hits, cfg.form.ga) === 0 && !(await s.fbq()).slice(before).includes('track:' + cfg.form.meta), s.hits.flatMap(evs).join(', '));
@@ -86,7 +89,7 @@ const load = async s => { await s.page.goto(URL0, { waitUntil: 'load', timeout: 
     if (cfg.form.meta) check(`D3 sucesso do formulario gera 1 ${cfg.form.meta} (Meta, fbq) [sucesso simulado]`, usesMeta ? (await s.fbq()).filter(c => c === 'track:' + cfg.form.meta).length === 1 : null);
   }
   let i = 0;
-  for (const c of cfg.clicks || []) {
+  for (const c of (PASSIVE ? [] : cfg.clicks || [])) {
     i++; s.hits.length = 0; s.ads.length = 0; const before = (await s.fbq()).length; const el = s.page.locator(c.selector).first();
     if (!(await el.count())) { check(`E${i} ${c.name}: elemento encontrado`, false, c.selector); continue; }
     await s.page.evaluate(sel => document.querySelectorAll(sel).forEach(a => a.addEventListener('click', e => e.preventDefault())), c.selector);  // nao sair da pagina

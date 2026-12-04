@@ -79,3 +79,35 @@ python -m pytest tests
 ```
 
 Os testes cobrem o cadastro, a validação de IDs, a montagem das consultas e a leitura das respostas. As chamadas reais às APIs de Google Ads, GA4, TikTok e LinkedIn ainda não foram executadas com credenciais.
+
+## Alertas diários
+
+O workflow `.github/workflows/alerts.yml` roda todo dia às 06:17 UTC (e manualmente em Actions > Alertas diários > Run workflow). Quando há alerta, abre uma issue "Alertas AAAA-MM-DD" com a lista; o resumo de toda rodada fica na página da execução.
+
+```bash
+python -m alerts.run                  # todos os clientes
+python -m alerts.run --client hanno   # um cliente
+python -m alerts.run --no-tracking    # só campanhas
+```
+
+Regras de campanha (Meta Ads e Google Ads), com os limites padrão de `alerts/rules.py`:
+
+| Alerta | Regra |
+|--------|-------|
+| `saldo_baixo` | saldo disponível abaixo de 50 |
+| `orcamento_mensal` | gasto do mês em 80% ou mais do `monthly_budget` do cliente |
+| `salto_de_investimento` | gasto do dia mais de 100% acima do dia anterior (ignorado se o dia anterior gastou menos de 5) |
+| `gasto_zerado` | gasto zero ontem, com gasto nos 7 dias anteriores |
+| `gasto_sem_lead` | gasto do dia acima de 2 vezes o CPL médio de 14 dias, sem lead |
+| `cpl_subindo` | CPL dos últimos 3 dias mais de 50% acima dos 14 dias anteriores |
+| `queda_de_entrega` | impressões caíram mais de 50% de um dia para o outro |
+| `conta_com_problema`, `anuncio_reprovado` | status da conta e anúncios reprovados |
+| `erro_de_api` | token expirado, sem permissão ou API fora |
+
+Para mudar um limite só para um cliente, acrescente em `clients/<slug>/client.json`: `"alerts": {"low_balance": 100}`. O orçamento mensal é por plataforma: `python clients.py set hanno google_ads monthly_budget=1500`.
+
+Tracking: a auditoria roda em modo passivo (`--passive`: carrega a página e clica no banner, sem simular lead nem clicar em CTA) e só avisa de falhas que não estão em `knownFailures` no `audit.config.json` do cliente.
+
+Segredos do repositório (Settings > Secrets and variables > Actions): `META_ACCESS_TOKEN`, `GOOGLE_ADS_DEVELOPER_TOKEN`, `GOOGLE_ADS_CLIENT_ID`, `GOOGLE_ADS_CLIENT_SECRET`, `GOOGLE_ADS_REFRESH_TOKEN`, `GOOGLE_ADS_LOGIN_CUSTOMER_ID`. Plataforma sem segredo é pulada, sem gerar alerta.
+
+Limites atuais: `saldo_baixo` no Meta usa o que falta para o limite de gasto da conta (contas sem limite e saldo pré-pago não são lidos); no Google Ads o saldo ainda não é consultado. As chamadas reais às APIs ainda não rodaram com credenciais.

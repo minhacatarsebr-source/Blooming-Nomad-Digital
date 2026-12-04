@@ -7,6 +7,7 @@ tokens e chaves ficam no .env). Uso:
     python clients.py list
     python clients.py add hanno --name "Hanno" --website https://exemplo.com
     python clients.py set hanno google_ads customer_id=123-456-7890
+    python clients.py set hanno google_ads monthly_budget=1500
     python clients.py show hanno
 """
 
@@ -40,6 +41,14 @@ def normalize(platform, field, value):
     """Valida e padroniza um ID de conta. Levanta ClientError se o formato for inválido."""
     if platform not in PLATFORMS:
         raise ClientError(f"Plataforma desconhecida: {platform}. Use: {', '.join(PLATFORMS)}")
+    if field == "monthly_budget" and platform != "ga4":
+        try:
+            budget = float(str(value).replace(",", "."))
+        except ValueError:
+            raise ClientError(f"{platform}.monthly_budget inválido: '{value}' (exemplo: 1500)")
+        if budget <= 0:
+            raise ClientError(f"{platform}.monthly_budget precisa ser maior que zero")
+        return budget
     if field not in PLATFORMS[platform]:
         raise ClientError(f"Campo desconhecido para {platform}: {field}. Use: {', '.join(PLATFORMS[platform])}")
     value = str(value).strip()
