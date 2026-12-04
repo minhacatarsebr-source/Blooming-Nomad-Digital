@@ -1,0 +1,15 @@
+{
+  "slug": "pensamente",
+  "name": "Pensamente",
+  "website": "http://pensamente.pt",
+  "platforms": {
+    "google_ads": {},
+    "meta_ads": {
+      "ad_account_id": "act_1884041188862238",
+      "monthly_budget": 300.0
+    },
+    "ga4": {},
+    "tiktok_ads": {},
+    "linkedin_ads": {}
+  }
+}

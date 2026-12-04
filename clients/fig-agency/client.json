@@ -1,0 +1,17 @@
+{
+  "slug": "fig-agency",
+  "name": "FIG Agency",
+  "website": "https://figtheagency.com/",
+  "platforms": {
+    "google_ads": {
+      "customer_id": "9893376213"
+    },
+    "meta_ads": {
+      "ad_account_id": "act_2413304389183518",
+      "monthly_budget": 300.0
+    },
+    "ga4": {},
+    "tiktok_ads": {},
+    "linkedin_ads": {}
+  }
+}

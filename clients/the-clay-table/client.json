@@ -1,0 +1,15 @@
+{
+  "slug": "the-clay-table",
+  "name": "The Clay Table",
+  "website": "https://www.theclaytable.nl/",
+  "platforms": {
+    "google_ads": {},
+    "meta_ads": {
+      "ad_account_id": "act_1202989125395025",
+      "monthly_budget": 450.0
+    },
+    "ga4": {},
+    "tiktok_ads": {},
+    "linkedin_ads": {}
+  }
+}
